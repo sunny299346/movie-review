@@ -1,0 +1,339 @@
+/* ========================
+   定义全局 CSS 变量与主题
+   ======================== */
+:root{
+  --gap: 16px;                  /* 全局网格间距 */
+  --max-width: 1200px;          /* 页面最大宽度 */
+  --accent: #0f62fe;            /* 主色调（高亮按钮/标签） */
+  --muted: #6b7280;             /* 辅助灰色文字颜色 */
+  --card-bg: #ffffff;           /* 卡片背景颜色 */
+  --bg: #f6f8fb;                /* 页面背景颜色 */
+  --radius: 12px;               /* 默认圆角大小 */
+  --shadow: 0 6px 18px rgba(16,24,40,0.06); /* 全局阴影 */
+  font-family: Inter, system-ui, -apple-system, "Helvetica Neue", Arial; /* 默认字体 */
+  color-scheme: light;          /* 指定为浅色模式 */
+}
+
+/* 所有元素使用统一的盒模型 */
+*{box-sizing:border-box}
+
+/* 页面整体高度铺满 */
+html,body{height:100%}
+
+/* 页面基础样式 */
+body{
+  margin:0;
+  background:var(--bg);
+  color:#0b1220;
+  line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* 页面容器，限制宽度并居中 */
+.container{
+  max-width:var(--max-width);
+  margin:0 auto;
+  padding:16px;
+}
+
+/* ========================
+   页眉样式（导航栏）
+   ======================== */
+.site-header{
+  background:#fff;
+  border-bottom:1px solid #eef2f6;
+  position:sticky;   /* 滚动时固定顶部 */
+  top:0;
+  z-index:10;
+}
+.header-inner{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  justify-content:space-between;
+  padding:12px 0;
+}
+.logo{margin:0;font-size:1.25rem}
+.search-wrap{max-width:480px;flex:1;margin-left:20px}
+.search-wrap input{
+  width:100%;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #e6e9ee;
+  outline:none;
+  font-size:0.95rem;
+  background:#fbfdff;
+}
+
+/* ========================
+   页面布局（侧边栏 + 内容区）
+   ======================== */
+.main-grid{
+  display:grid;
+  grid-template-columns: 240px 1fr; /* 左边栏 + 主内容 */
+  gap:var(--gap);
+  align-items:start;
+  padding-top:18px;
+}
+
+/* ========================
+   筛选栏样式
+   ======================== */
+.filters{
+  background:#fff;
+  padding:14px;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  border:1px solid #eef2f6;
+}
+.filters h2{margin:0 0 8px 0;font-size:1rem}
+.filter-block{margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{
+  padding:6px 8px;
+  border:1px solid #e6e9ee;
+  border-radius:999px;
+  cursor:pointer;
+  font-size:0.9rem;
+  user-select:none;
+}
+/* 选中的筛选标签 */
+.chip.active{
+  background:var(--accent);
+  color:white;
+  border-color:transparent;
+}
+
+/* ========================
+   主体内容（电影卡片区）
+   ======================== */
+.content{min-height:60vh}
+.movies-grid{
+  display:grid;
+  gap:16px;
+  grid-template-columns: repeat(3, 1fr); /* 三列网格布局 */
+}
+.movie-card{
+  background:var(--card-bg);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  border:1px solid #eef2f6;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  transition:transform .18s ease;
+}
+/* 鼠标悬停轻微上浮 */
+.movie-card:hover{transform:translateY(-6px)}
+.movie-poster{
+  width:100%;
+  aspect-ratio: 2/3; /* 控制比例为2:3 */
+  object-fit:cover;
+  display:block;
+}
+.movie-body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.movie-title{font-weight:600;margin:0;font-size:1rem}
+.movie-meta{font-size:0.85rem;color:var(--muted)}
+.genre-tags{display:flex;flex-wrap:wrap;gap:6px}
+.genre{
+  font-size:0.75rem;
+  padding:4px 6px;
+  border-radius:8px;
+  background:#f3f6fb;
+  color:var(--muted);
+}
+
+/* ========================
+   无结果提示框样式
+   ======================== */
+.no-results{
+  padding:28px;
+  background:#fff;
+  border-radius:12px;
+  text-align:center;
+  color:var(--muted);
+  box-shadow:var(--shadow);
+}
+
+/* ========================
+   弹出框（电影详情模态框）
+   ======================== */
+.modal{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(2,6,23,0.5); /* 半透明背景遮罩 */
+  visibility:hidden;
+  opacity:0;
+  transition:opacity .18s ease,visibility .18s;
+}
+/* 当模态框显示时的状态 */
+.modal[aria-hidden="false"]{visibility:visible;opacity:1}
+.modal-content{
+  width:min(980px,96%);
+  max-height:90vh;
+  overflow:auto;
+  background:#fff;
+  border-radius:12px;
+  padding:16px;
+  position:relative;
+}
+.modal-body{display:flex;gap:16px}
+.modal-poster{width:240px;max-width:30%;border-radius:8px;object-fit:cover}
+.modal-info{flex:1}
+/* 关闭按钮 */
+.modal-close{
+  position:absolute;
+  right:12px;
+  top:10px;
+  border:none;
+  background:#fff;
+  border-radius:8px;
+  padding:6px 8px;
+  cursor:pointer;
+  font-size:1rem;
+}
+
+/* ========================
+   影评区样式
+   ======================== */
+.reviews-section{margin-top:12px}
+.reviews-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-bottom:12px;
+}
+.review{
+  background:#fafbfd;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #eef2f6;
+}
+.review .r-meta{
+  font-size:0.85rem;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+/* 影评表单样式 */
+.review-form input, .review-form textarea, .review-form select{
+  width:100%;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #e6e9ee;
+  margin-bottom:8px;
+  font-size:0.95rem;
+}
+.review-form button{
+  padding:10px 12px;
+  border-radius:8px;
+  border:none;
+  background:var(--accent);
+  color:#fff;
+  cursor:pointer;
+}
+
+/* ========================
+   响应式布局（手机端优化）
+   ======================== */
+@media (max-width:900px){
+  .main-grid{grid-template-columns:1fr;align-items:stretch}
+  .filters{order:2}
+  .movies-grid{grid-template-columns:repeat(2,1fr)}
+  .modal-body{flex-direction:column}
+  .modal-poster{width:100%;max-width:100%}
+}
+@media (max-width:520px){
+  .movies-grid{grid-template-columns:repeat(1,1fr)}
+  .search-wrap{display:block;margin-left:8px}
+}
+
+/* 添加电影按钮样式 */
+.add-movie-btn {
+  display: block;
+  margin: 2rem auto;
+  padding: 0.8rem 1.5rem;
+  font-size: 1rem;
+  background-color: #0078d7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.add-movie-btn:hover {
+  background-color: #005fa3;
+}
+
+/* 复用已有模态样式 */
+#addMovieModal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-form input[type="text"],
+.review-form textarea,
+.review-form input[type="number"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.rating-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rating-box label {
+  font-weight: 600;
+  color: #333;
+}
+
+.review-form button {
+  align-self: flex-end;
+  padding: 8px 16px;
+  background-color: #333;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.review-form button:hover {
+  background-color: #555;
+}
+
+
+.movie-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.1rem;
+}
+
+.movie-rating {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #000;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  padding: 2px 6px;
+  margin-left: 10px;
+}

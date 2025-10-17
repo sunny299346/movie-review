@@ -1,0 +1,16 @@
+{
+  "name": "movie-review",
+  "version": "1.0.0",
+  "description": "电影影评网站后端",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "sql.js": "^1.13.0"
+  }
+}

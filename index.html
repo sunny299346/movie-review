@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>影评社区</title>
+  <!-- 引入外部样式文件 -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- =======================
+       页眉区（包含网站标题与搜索框）
+       ======================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- 网站Logo / 标题 -->
+      <h1 class="logo">影评社区</h1>
+
+      <!-- 搜索框区域 -->
+      <div class="search-wrap" role="search">
+        <input id="searchInput" type="search" placeholder="搜索电影、演员或导演..." aria-label="搜索电影" />
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================
+       主体区（左侧筛选 + 右侧内容）
+       ======================= -->
+  <main class="container main-grid">
+    
+    <!-- 左侧筛选栏 -->
+    <aside class="filters" aria-label="筛选">
+      <h2>筛选</h2>
+
+      <!-- 类型筛选 -->
+      <div class="filter-block">
+        <label for="typeFilter">类型</label>
+        <!-- 动态生成的电影类型标签按钮 -->
+        <div id="typeFilter" class="chips"></div>
+      </div>
+
+      <!-- 年份筛选 -->
+      <div class="filter-block">
+        <label for="yearFilter">年份</label>
+        <select id="yearFilter">
+          <option value="all">全部</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+          <option value="older">更早</option>
+        </select>
+      </div>
+
+      <!-- 排序方式选择 -->
+      <div class="filter-block">
+        <label for="sortSelect">排序</label>
+        <select id="sortSelect">
+          <option value="default">推荐</option>
+          <option value="rating_desc">评分：高 → 低</option>
+          <option value="rating_asc">评分：低 → 高</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- 右侧主要内容区域 -->
+    <section class="content" id="content" aria-live="polite">
+      <!-- 电影卡片网格 -->
+      <div id="moviesGrid" class="movies-grid" aria-label="电影列表"></div>
+
+      <!-- 当没有匹配结果时显示的提示文字 -->
+      <div id="noResults" class="no-results" hidden>暂无匹配结果</div>
+    </section>
+  </main>
+
+  <!-- =======================
+       页脚区（版权信息）
+       ======================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <small>© 2025 影评社区</small>
+    </div>
+  </footer>
+
+  <!-- =======================
+       电影详情模态框（弹出层）
+       ======================= -->
+  <div id="movieModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal-content" role="document">
+      <!-- 关闭按钮 -->
+      <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
+
+      <div class="modal-body">
+        <!-- 左侧电影海报 -->
+        <img id="modalPoster" alt="" class="modal-poster" />
+
+        <!-- 右侧电影信息与影评 -->
+        <div class="modal-info">
+          <!-- 电影标题 -->
+          <h2 id="modalTitle"></h2>
+          <!-- 年份与类型 -->
+          <p class="meta"><span id="modalYear"></span> · <span id="modalGenres"></span></p>
+          <!-- 简介文字 -->
+          <p id="modalDesc" class="description"></p>
+
+          <!-- =======================
+               影评区（展示 + 提交）
+               ======================= -->
+          <section class="reviews-section">
+            <h3>影评</h3>
+
+            <!-- 影评列表（JS 动态渲染） -->
+            <div id="reviewsList" class="reviews-list"></div>
+
+            <!-- 影评提交表单 -->
+            <form id="reviewForm" class="review-form" aria-label="添加影评">
+  <input id="reviewerName" type="text" placeholder="你的昵称" required />
+  <textarea id="reviewText" rows="3" placeholder="写下你的影评..." required></textarea>
+
+  <!-- ✅ 简洁评分输入框（0 - 10） -->
+  <div class="rating-box">
+    <label for="reviewRatingNumber">评分（0 - 10）</label>
+    <input id="reviewRatingNumber" type="number" min="0" max="10" step="0.1" value="5" required />
+  </div>
+
+  <button type="submit">提交影评</button>
+</form>
+
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- 添加电影按钮 -->
+  <button id="addMovieBtn" class="add-movie-btn">＋ 添加电影</button>
+
+  <!-- 添加电影模态框 -->
+  <div id="addMovieModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="addMovieTitle">
+    <div class="modal-content" role="document">
+      <button class="modal-close" id="addMovieClose" aria-label="关闭">✕</button>
+      <div class="modal-body">
+        <div class="modal-info">
+          <h2 id="addMovieTitle">添加新电影</h2>
+          <form id="addMovieForm" class="review-form" aria-label="添加新电影">
+            <input id="movieTitleInput" type="text" placeholder="电影名称" required />
+            <input id="movieYearInput" type="number" placeholder="上映年份" required />
+            <input id="movieGenresInput" type="text" placeholder="类型（多个用逗号分隔）" required />
+            <textarea id="movieDescInput" rows="3" placeholder="电影简介" required></textarea>
+            <input id="moviePosterInput" type="url" placeholder="海报图片URL（可选）" />
+            <button type="submit">提交电影</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 编辑电影模态框 -->
+<div id="editMovieModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="editMovieTitle">
+  <div class="modal-content" role="document">
+    <button class="modal-close" id="editMovieClose" aria-label="关闭">✕</button>
+    <div class="modal-body">
+      <div class="modal-info">
+        <h2 id="editMovieTitle">编辑电影</h2>
+        <form id="editMovieForm" class="review-form" aria-label="编辑电影">
+          <input id="editMovieTitleInput" type="text" placeholder="电影名称" required />
+          <input id="editMovieYearInput" type="number" placeholder="上映年份" required />
+          <input id="editMovieGenresInput" type="text" placeholder="类型（多个用逗号分隔）" required />
+          <textarea id="editMovieDescInput" rows="3" placeholder="电影简介" required></textarea>
+          <input id="editMoviePosterInput" type="url" placeholder="海报图片URL（可选）" />
+          <button type="submit">保存修改</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- =======================
+       引入 JavaScript 脚本
+       ======================= -->
+  <script src="script.js"></script>
+</body>
+</html>
